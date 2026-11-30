@@ -1,0 +1,9 @@
+{
+  "name": "@aerobeat/web-vendor-cognito",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Amazon Cognito sign-in for the AeroBeat browser client (PKCE hosted sign-in).",
+  "exports": { ".": "./src/index.js" },
+  "scripts": { "test": "node scripts/validate-unit.mjs" }
+}
