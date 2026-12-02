@@ -22,3 +22,14 @@ t += 3600_000 - 60_000; const refreshed = await s.getToken();
 assert.notEqual(refreshed, first, "refreshed near expiry");
 await s.signOut(); assert.equal(await s.getToken(), null); assert.match(nav.at(-1), /\/logout\?/);
 console.log("web-vendor-cognito unit checks passed");
+
+// returnPath rides in state as <random>.<base64url(path)>
+{
+  let url = ""; const mem = new Map(); const st = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const s = createCognitoSignIn({ domain: "d", clientId: "c", redirectUri: "https://x/auth/callback", logoutUri: "https://x/", storage: st, session: st, navigate: (u) => { url = u; } });
+  await s.beginSignIn({ returnPath: "/releases/0.1.0/" });
+  const state = new URL(url).searchParams.get("state");
+  const [, enc] = state.split(".");
+  if (Buffer.from(enc, "base64url").toString() !== "/releases/0.1.0/") throw new Error("returnPath not in state");
+  console.log("returnPath state ok");
+}

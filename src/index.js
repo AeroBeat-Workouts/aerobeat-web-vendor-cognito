@@ -62,9 +62,14 @@ export function createCognitoSignIn(o) {
   const expiry = (idToken) => JSON.parse(atob(idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000;
 
   return {
-    /** @param {{provider?: "Google"}} [opts] */
+    /**
+     * @param {{provider?: "Google", returnPath?: string}} [opts]  returnPath: the same-origin page to come
+     *   back to when redirectUri is the shared /auth/callback forwarder. It rides in `state` as
+     *   `<random>.<base64url(path)>`; the forwarder accepts same-origin paths only.
+     */
     async beginSignIn(opts = {}) {
-      const verifier = random(48), state = random(16);
+      const verifier = random(48);
+      const state = opts.returnPath ? `${random(16)}.${b64url(new TextEncoder().encode(opts.returnPath))}` : random(16);
       session.setItem(`${KEY}.pkce`, JSON.stringify({ verifier, state }));
       const q = new URLSearchParams({
         client_id: o.clientId, response_type: "code", scope: "openid email profile",
